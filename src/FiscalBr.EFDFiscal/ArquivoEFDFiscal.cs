@@ -36,7 +36,7 @@ namespace FiscalBr.EFDFiscal
             {
                 if (leituraConcluida == false)
                 {
-                    var registro = (RegistroBaseSped)LerCamposSped.LerCampos(linha, Constantes.EFDFiscal, codVersaoLayout);
+                    var registro = (RegistroSped)LerCamposSped.LerCampos(linha, "EFDFiscal", codVersaoLayout);
 
                     if (registro.Reg == "9999")
                         leituraConcluida = true;
@@ -46,7 +46,7 @@ namespace FiscalBr.EFDFiscal
                         Linha = linha,
                         Registro = registro
                     };
-                    AoProcessarLinhaRaise(this, args);
+                    AoLerLinhaRaise(this, args);
 
                     if (linha.StartsWith("|0"))
                         LerBloco0(registro);
@@ -88,7 +88,7 @@ namespace FiscalBr.EFDFiscal
             {
                 if (leituraConcluida == false)
                 {
-                    var registro = (RegistroBaseSped)LerCamposSped.LerCampos(linha, Constantes.EFDFiscal, codVersaoLayout);
+                    var registro = (RegistroSped)LerCamposSped.LerCampos(linha, "EFDFiscal", codVersaoLayout);
 
                     if (registro.Reg == "9999")
                         leituraConcluida = true;
@@ -98,7 +98,7 @@ namespace FiscalBr.EFDFiscal
                         Linha = linha,
                         Registro = registro
                     };
-                    AoProcessarLinhaRaise(this, args);
+                    AoLerLinhaRaise(this, args);
 
                     if (linha.StartsWith("|0"))
                         LerBloco0(registro);
@@ -127,7 +127,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBloco0(RegistroBaseSped registro)
+        private void LerBloco0(RegistroSped registro)
         {
             if (Bloco0 == null)
                 Bloco0 = new Bloco0();
@@ -268,7 +268,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBloco1(RegistroBaseSped registro)
+        private void LerBloco1(RegistroSped registro)
         {
             if (Bloco1 == null)
                 Bloco1 = new Bloco1();
@@ -492,10 +492,10 @@ namespace FiscalBr.EFDFiscal
                 case "1923":
                     reg1921 = Bloco1.Reg1001.Reg1900s.Last().Reg1910s.Last().Reg1920.Reg1921s.Last();
 
-                    if (reg1921.Reg1922s == null)
-                        reg1921.Reg1922s = new List<Bloco1.Registro1922>();
+                    if (reg1921.Reg1923s == null)
+                        reg1921.Reg1923s = new List<Bloco1.Registro1923>();
 
-                    reg1921.Reg1922s.Add((Bloco1.Registro1922)registro);
+                    reg1921.Reg1923s.Add((Bloco1.Registro1923)registro);
                     break;
 
                 case "1925":
@@ -544,7 +544,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBloco9(RegistroBaseSped registro)
+        private void LerBloco9(RegistroSped registro)
         {
             if (Bloco9 == null)
                 Bloco9 = new Bloco9();
@@ -565,7 +565,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoB(RegistroBaseSped registro)
+        private void LerBlocoB(RegistroSped registro)
         {
             if (BlocoB == null)
                 BlocoB = new BlocoB();
@@ -650,15 +650,15 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoC(RegistroBaseSped registro)
+        private void LerBlocoC(RegistroSped registro)
         {
             if (BlocoC == null)
             {
                 BlocoC = new BlocoC();
 
                 /*
-                * Cria o C001 com movimento caso não exista no arquivo,
-                * isso é feito para os cenários onde será realizada a
+                * Cria o C001 com movimento caso nï¿½o exista no arquivo,
+                * isso ï¿½ feito para os cenï¿½rios onde serï¿½ realizada a
                 * leitura isolada somente de alguns registros do Bloco C.
                 */
                 if (BlocoC.RegC001 == null)
@@ -1249,7 +1249,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoD(RegistroBaseSped registro)
+        private void LerBlocoD(RegistroSped registro)
         {
             if (BlocoD == null)
                 BlocoD = new BlocoD();
@@ -1558,11 +1558,37 @@ namespace FiscalBr.EFDFiscal
                     regD696.RegD697s.Add((BlocoD.RegistroD697)registro);
                     break;
 
+                case "D700":
+                    if (BlocoD.RegD001.RegD700s == null)
+                        BlocoD.RegD001.RegD700s = new List<BlocoD.RegistroD700>();
+
+                    BlocoD.RegD001.RegD700s.Add((BlocoD.RegistroD700)registro);
+                    break;
+
+                case "D730":
+                    var regD700 = BlocoD.RegD001.RegD700s.Last();
+
+                    if (regD700.RegD730s == null)
+                        regD700.RegD730s = new List<BlocoD.RegistroD730>();
+
+                    regD700.RegD730s.Add((BlocoD.RegistroD730)registro);
+                    break;
+
+                case "D731":
+                    var regD700s = BlocoD.RegD001.RegD700s.Last();
+
+                    if (regD700s.RegD730s == null)
+                        regD700s.RegD730s = new List<BlocoD.RegistroD730>();
+
+
+                    regD700s.RegD730s.Last().RegD731 = (BlocoD.RegistroD731)registro;
+                    break;
+
                 case "D990": BlocoD.RegD990 = (BlocoD.RegistroD990)registro; break;
             }
         }
 
-        private void LerBlocoE(RegistroBaseSped registro)
+        private void LerBlocoE(RegistroSped registro)
         {
             if (BlocoE == null)
                 BlocoE = new BlocoE();
@@ -1756,7 +1782,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoG(RegistroBaseSped registro)
+        private void LerBlocoG(RegistroSped registro)
         {
             if (BlocoG == null)
                 BlocoG = new BlocoG();
@@ -1811,7 +1837,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoH(RegistroBaseSped registro)
+        private void LerBlocoH(RegistroSped registro)
         {
             if (BlocoH == null)
                 BlocoH = new BlocoH();
@@ -1853,7 +1879,7 @@ namespace FiscalBr.EFDFiscal
             }
         }
 
-        private void LerBlocoK(RegistroBaseSped registro)
+        private void LerBlocoK(RegistroSped registro)
         {
             if (BlocoK == null)
                 BlocoK = new BlocoK();
@@ -2050,10 +2076,10 @@ namespace FiscalBr.EFDFiscal
             base.CalcularBloco9(totalizarblocos);
 
             #region Totalizar blocos
-            if (totalizarblocos) //Calcula os X990 de todos os blocos e readiciona as linhas de totalização -> |X990|
+            if (totalizarblocos) //Calcula os X990 de todos os blocos e readiciona as linhas de totalizaï¿½ï¿½o -> |X990|
             {
                 var registros = Linhas
-                    .Where(x => x.Length > 6 && x.Substring(2, 3) != "990") // Pega só as linhas que não se tratam de totalizadores
+                    .Where(x => x.Length > 6 && x.Substring(2, 3) != "990") // Pega sï¿½ as linhas que nï¿½o se tratam de totalizadores
                     .Select(x => x.Substring(1, 4));
 
                 if (Bloco0 != null)
@@ -2088,7 +2114,7 @@ namespace FiscalBr.EFDFiscal
             #endregion
 
             #region Bloco 9
-            Linhas.RemoveAll(x => x.Length > 6 && x[1] == '9'); //Remove todas as linhas do Bloco 9, as linhas serão readicionadas posteriormente
+            Linhas.RemoveAll(x => x.Length > 6 && x[1] == '9'); //Remove todas as linhas do Bloco 9, as linhas serï¿½o readicionadas posteriormente
 
             Bloco9 = new Bloco9()
             {

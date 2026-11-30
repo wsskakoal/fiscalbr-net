@@ -1,16 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net48;net472;net471;net47;net462;net461;net46;net452;net451</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>orochasamuel sroliveira</Authors>
     <Product>FiscalBr EFD Contribuições</Product>
     <PackageProjectUrl>https://github.com/orochasamuel/fiscalbr-net</PackageProjectUrl>
     <PackageTags>fiscalbr efd sped contribuicoes pis cofins</PackageTags>
-    <Copyright>Copyright ₢ 2023 Samuel Rocha de Oliveira</Copyright>
+    <Copyright>Copyright ₢ 2025 Samuel Rocha de Oliveira</Copyright>
     <Description>Biblioteca para geração do arquivo EFD Contribuições (PIS/COFINS)</Description>
     <Company>orochasamuel sroliveira</Company>
-    <Version>6.0.1</Version>
+    <Version>6.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

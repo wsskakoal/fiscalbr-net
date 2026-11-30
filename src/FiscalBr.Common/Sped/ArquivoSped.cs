@@ -6,19 +6,20 @@ using System.Text;
 
 namespace FiscalBr.Common.Sped
 {
-    public sealed class SpedEventArgs : EventArgs
-    {
-        public string Linha { get; set; }
-        public RegistroBaseSped Registro { get; set; }
-    }
-
     public abstract class ArquivoSped
     {
-        public event EventHandler<SpedEventArgs> AoProcessarLinha;
-        protected void AoProcessarLinhaRaise(object sender, SpedEventArgs e)
+        public event EventHandler<SpedEventArgs> AoLerLinha;
+        protected void AoLerLinhaRaise(object sender, SpedEventArgs e)
         {
-            if (AoProcessarLinha != null)
-                AoProcessarLinha.Invoke(sender, e);
+            if (AoLerLinha != null)
+                AoLerLinha.Invoke(sender, e);
+        }
+
+        public event EventHandler<SpedEventArgs> AntesEscreverLinha;
+        protected void AntesEscreverLinhaRaise(object sender, SpedEventArgs e)
+        {
+            if (AntesEscreverLinha != null)
+                AntesEscreverLinha.Invoke(sender, e);
         }
 
         public List<string> Linhas { get; private set; }
@@ -120,12 +121,12 @@ namespace FiscalBr.Common.Sped
 
         private int ObterUltimaVersaoDisponivelLayout()
         {
-            return Enum.GetValues(typeof(CodigoVersaoLeiaute)).Cast<int>().Max();
+            return Enum.GetValues(typeof(VersaoLeiauteSped)).Cast<int>().Max();
         }
 
         private int ObterPrimeiraVersaoLayout()
         {
-            return Enum.GetValues(typeof(CodigoVersaoLeiaute)).Cast<int>().Min();
+            return Enum.GetValues(typeof(VersaoLeiauteSped)).Cast<int>().Min();
         }
 
         /// <summary>
@@ -136,7 +137,7 @@ namespace FiscalBr.Common.Sped
         public virtual void CalcularBloco9(bool totalizarblocos = true)
         {
             if (Linhas == null || !Linhas.Any())
-                throw new Exception("Não é possível calcular o bloco 9 sem as linhas. Execute a função \"GerarLinhas()\", gere as linhas manualemnte ou leia um arquivo para preencher as linhas.");
+                throw new Exception("Não é possível calcular o bloco 9 sem as linhas. Execute a função \"GerarLinhas()\", gere as linhas manualmente ou leia um arquivo para preencher as linhas.");
         }
 
         /// <summary>
@@ -159,7 +160,7 @@ namespace FiscalBr.Common.Sped
         /// Adicionar um objeto do tipo RegistroBaseSped no atributo "Linhas".
         /// Caso existe alguma falha na geração, adiciona a falha no atributo "Erros"
         /// </summary>
-        protected void EscreverLinha(RegistroBaseSped registro)
+        protected void EscreverLinha(RegistroSped registro)
         {
             string erro;
             string texto = registro.EscreverCampos(out erro, null, true);
@@ -167,7 +168,15 @@ namespace FiscalBr.Common.Sped
             if (!string.IsNullOrEmpty(erro))
                 Erros.Add(erro);
 
-            Linhas.Add(texto);
+            //permite interceptar a linha que será escrita e alterar o texto da linha
+            var args = new SpedEventArgs 
+            {
+                Linha = texto, 
+                Registro = registro 
+            };
+            AntesEscreverLinhaRaise(this, args);
+
+            Linhas.Add(args.Linha);
         }
 
         protected virtual void GerarComFilhos(object registro)
@@ -176,8 +185,8 @@ namespace FiscalBr.Common.Sped
                 return;
 
             //Testa antes porque porque pode-se tratar de um bloco
-            if (registro is RegistroBaseSped)
-                EscreverLinha(registro as RegistroBaseSped);
+            if (registro is RegistroSped)
+                EscreverLinha(registro as RegistroSped);
 
             var tipo = registro.GetType();
 
@@ -192,7 +201,7 @@ namespace FiscalBr.Common.Sped
                 if (valor == null)
                     continue;
 
-                if (valor is RegistroBaseSped)
+                if (valor is RegistroSped)
                     GerarComFilhos(valor);
 
                 //Lista de objetos

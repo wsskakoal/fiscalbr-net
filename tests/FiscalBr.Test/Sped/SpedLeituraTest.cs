@@ -232,7 +232,7 @@ QUALQUER INFORMAÇÃO APÓS ESSE REGISTRO SERÁ DESPREZADA NA LEITURA
 
             var bloco = registro.Substring(0, 1);
 
-            var toInstantiate = $"FiscalBr.{Constantes.EFDFiscal}.Bloco{bloco}+Registro{registro}, FiscalBr.{Constantes.EFDFiscal}";
+            var toInstantiate = $"FiscalBr.{"EFDFiscal"}.Bloco{bloco}+Registro{registro}, FiscalBr.{"EFDFiscal"}";
 
             var objectType = Type.GetType(toInstantiate);
 
@@ -410,6 +410,76 @@ QUALQUER INFORMAÇÃO APÓS ESSE REGISTRO SERÁ DESPREZADA NA LEITURA
             var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscal();
 
             efdFiscalFile.Ler("SpedTestC500v16.txt");
+
+            Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
+        }
+
+        [Fact]
+        public void Teste_Leitura_Isolada_C500_SEM_Registro_0000_V2_VNova()
+        {
+            var expectedResult = @"|C500|1|0|CLIENTE 1 (USAR CPF/CNPJ PREFERENCIALMENTE)|66|00|9999|000|06|123456789|01012009|01012009|99,99|9,99|0,00|0,00|0,00|0,00|90,00|22,50|0,00|0,00|CODINF|1,49|6,84|";
+
+            File.WriteAllText("SpedTestC500v2.txt", expectedResult);
+
+            var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscalV2();
+
+            efdFiscalFile.LerArquivo("SpedTestC500v2.txt");
+
+            Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
+        }
+
+        [Fact]
+        public void Teste_Leitura_Isolada_C500_SEM_Registro_0000_V3_VNova()
+        {
+            var expectedResult = @"|C500|1|0|CLIENTE 1 (USAR CPF/CNPJ PREFERENCIALMENTE)|66|00|9999|000|06|123456789|01012009|01012009|99,99|9,99|0,00|0,00|0,00|0,00|90,00|22,50|0,00|0,00|CODINF|1,49|6,84|1|01|";
+
+            File.WriteAllText("SpedTestC500v3.txt", expectedResult);
+
+            var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscalV2();
+
+            efdFiscalFile.LerArquivo("SpedTestC500v3.txt");
+
+            Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
+        }
+
+        [Fact]
+        public void Teste_Leitura_Isolada_C500_SEM_Registro_0000_V10_VNova()
+        {
+            var expectedResult = @"|C500|1|0|CLIENTE 1 (USAR CPF/CNPJ PREFERENCIALMENTE)|66|00|9999|000|06|123456789|01012009|01012009|99,99|9,99|0,00|0,00|0,00|0,00|90,00|22,50|0,00|0,00|CODINF|1,49|6,84|1|01|";
+
+            File.WriteAllText("SpedTestC500v10.txt", expectedResult);
+
+            var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscalV2(VersaoLeiauteSped.V14);
+
+            efdFiscalFile.LerArquivo("SpedTestC500v10.txt");
+
+            Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
+        }
+
+        [Fact]
+        public void Teste_Leitura_Isolada_C500_SEM_Registro_0000_V14_VNova()
+        {
+            var expectedResult = @"|C500|1|0|CLIENTE 1 (USAR CPF/CNPJ PREFERENCIALMENTE)|66|00|9999|000|06|123456789|01012009|01012009|99,99|9,99|0,00|0,00|0,00|0,00|90,00|22,50|0,00|0,00|CODINF|1,49|6,84|1|01|01234567890123456789012345678901234567890123|1||9|1234|3.1.01.01.001|";
+
+            File.WriteAllText("SpedTestC500v14.txt", expectedResult);
+
+            var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscalV2();
+
+            efdFiscalFile.LerArquivo("SpedTestC500v14.txt");
+
+            Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
+        }
+
+        [Fact]
+        public void Teste_Leitura_Isolada_C500_SEM_Registro_0000_V16_VNova()
+        {
+            var expectedResult = @"|C500|1|0|CLIENTE 1 (USAR CPF/CNPJ PREFERENCIALMENTE)|66|00|9999|000|06|123456789|01012009|01012009|99,99|9,99|0,00|0,00|0,00|0,00|90,00|22,50|0,00|0,00|CODINF|1,49|6,84|1|01|01234567890123456789012345678901234567890123|1||9|1234|3.1.01.01.001|06|1234|1111|123456789|01012009|1,00|1,00|";
+
+            File.WriteAllText("SpedTestC500v16.txt", expectedResult);
+
+            var efdFiscalFile = new FiscalBr.EFDFiscal.ArquivoEFDFiscalV2();
+
+            efdFiscalFile.LerArquivo("SpedTestC500v16.txt");
 
             Assert.Equal("123456789", efdFiscalFile.BlocoC?.RegC001?.RegC500s?.FirstOrDefault()?.NumDoc);
         }

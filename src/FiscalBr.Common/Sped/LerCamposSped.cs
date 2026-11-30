@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 
 namespace FiscalBr.Common.Sped
 {
     public static class LerCamposSped
     {
-        public static object LerCampos(this string line, string file = Constantes.EFDFiscal, int codVersao = 0)
+        public static object LerCampos(this string line, string file = "EFDFiscal", int codVersao = 0)
         {
             line = line.TrimStart().Substring(1);
 
@@ -54,7 +56,11 @@ namespace FiscalBr.Common.Sped
                     {
                         int convertedInt32Value;
                         conversionResult = Int32.TryParse(value.ToStringSafe(), out convertedInt32Value);
-                        prop.SetValue(instantiatedObject, convertedInt32Value);
+
+                        if (propType == typeof(Nullable<Int64>))
+                            prop.SetValue(instantiatedObject, (Nullable<Int64>)convertedInt32Value);
+                        else
+                            prop.SetValue(instantiatedObject, convertedInt32Value);
                     }
 
                     else if (propType == typeof(DateTime) || propType == typeof(Nullable<DateTime>))
@@ -72,16 +78,51 @@ namespace FiscalBr.Common.Sped
 
                     else if (propType.IsEnum)
                     {
-                        var convertedEnum = Enum.Parse(propType, value.ToStringSafe());
+                        foreach (var currentEnumItem in propType.GetEnumValues())
+                        {
+                            MemberInfo memberInfo = propType.GetMember(currentEnumItem.ToString()).FirstOrDefault();
 
-                        prop.SetValue(instantiatedObject, convertedEnum);
+                            if (memberInfo != null)
+                            {
+                                DefaultValueAttribute attribute = (DefaultValueAttribute)
+                                             memberInfo.GetCustomAttributes(typeof(DefaultValueAttribute), false)
+                                                       .FirstOrDefault();
+
+                                if (attribute != null)
+                                {
+                                    if (attribute.Value.ToString() == value.ToString())
+                                    {
+                                        var convertedEnum = Enum.Parse(propType, currentEnumItem.ToString());
+
+                                        prop.SetValue(instantiatedObject, convertedEnum);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     else if (propType == typeof(Decimal) || propType == typeof(Nullable<Decimal>))
                     {
                         Decimal convertedDecimalValue;
-                        conversionResult = Decimal.TryParse(value.ToStringSafe(), out convertedDecimalValue);
-                        prop.SetValue(instantiatedObject, convertedDecimalValue);
+                        System.Globalization.NumberStyles style = System.Globalization.NumberStyles.Number;
+                        conversionResult = Decimal.TryParse(value.ToStringSafe(), style, System.Globalization.CultureInfo.GetCultureInfo("pt-BR"), out convertedDecimalValue);
+                        
+                        if (propType == typeof(Nullable<Decimal>))
+                            prop.SetValue(instantiatedObject, (Nullable<Decimal>)convertedDecimalValue);
+                        else
+                            prop.SetValue(instantiatedObject, convertedDecimalValue);
+                    }
+                    else if (propType == typeof(Double) || propType == typeof(Nullable<Double>))
+                    {
+                        Double convertedDoubleValue;
+                        System.Globalization.NumberStyles style = System.Globalization.NumberStyles.Number;
+                        conversionResult = Double.TryParse(value.ToStringSafe(), style, System.Globalization.CultureInfo.GetCultureInfo("pt-BR"), out convertedDoubleValue);
+
+                        if (propType == typeof(Nullable<Double>))
+                            prop.SetValue(instantiatedObject, (Nullable<Double>)convertedDoubleValue);
+                        else
+                            prop.SetValue(instantiatedObject, convertedDoubleValue);
                     }
                     else if (propType == typeof(Int32) || propType == typeof(Nullable<Int32>))
                     {
